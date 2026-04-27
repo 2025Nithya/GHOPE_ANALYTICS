@@ -1,3 +1,11 @@
+"""
+Data Access and Business Logic Service for GHOPE Analytics.
+
+This file contains all the SQL queries and database interaction logic. 
+By isolating the database code here, we protect the main API (main.py) 
+from changes in the database structure (like table or column renames).
+If the database schema changes, only this file needs to be updated.
+"""
 from sqlalchemy import text
 import pandas as pd
 from .database import get_db_connection

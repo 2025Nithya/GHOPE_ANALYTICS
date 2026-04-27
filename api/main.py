@@ -1,3 +1,11 @@
+"""
+Main API Router for GHOPE Analytics Dashboard.
+
+This file serves as the entry point for all frontend requests. It defines the RESTful 
+endpoints (URLs) that the React frontend or other clients can call to retrieve data.
+It relies on `services.py` for actual data fetching, keeping this file clean and focused 
+only on web request/response handling and error management.
+"""
 import logging
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware

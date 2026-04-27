@@ -1,3 +1,11 @@
+"""
+Database Connection Manager for GHOPE Analytics.
+
+This module is responsible for establishing a secure connection to the 
+Microsoft SQL Server database. It reads connection settings from environment 
+variables (.env file) and provides a centralized way to acquire a database 
+connection engine.
+"""
 import os
 import logging
 from sqlalchemy import create_engine
