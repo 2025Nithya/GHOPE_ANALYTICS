@@ -2,34 +2,38 @@ import streamlit as st
 import pandas as pd
 
 from db import get_engine
-import analytics as ac
+import analytics as ac   # ✅ correct import
 
 engine = get_engine()
 
-#1.Load Data
-
+# Load data
 df_diag = pd.read_sql("SELECT * FROM vw_Clinical_TopDiagnoses", engine)
 df_patients = pd.read_sql("SELECT * FROM vw_Clinical_DailyPatients", engine)
 
-#2. UI
 st.title("Clinical Dashboard")
 
-#3.Diagnoses Section
+# ---------- KPIs ----------
+stats = ac.patient_stats(df_patients)
+
+col1, col2, col3 = st.columns(3)
+col1.metric("Total Patients", stats["total"])
+col2.metric("Avg / Day", round(stats["avg"], 2))
+col3.metric("Peak Day", stats["max"])
+
+# ---------- Diagnoses ----------
 st.subheader("Top Diagnoses")
 
-diagnosis_filter = st.selectbox(
-    "Choose Diagnosis",
-    df_diag["Diagnosis"].unique()
-)
+top_diag = ac.top_diagnoses(df_diag)
+st.bar_chart(top_diag.set_index("Diagnosis")["Count"])
 
-filtered = df_diag[df_diag["Diagnosis"] == diagnosis_filter]
-
-st.bar_chart(filtered.set_index("Diagnosis")["Count"])
-
-#4. Trend
+# ---------- Trends ----------
 st.subheader("Daily Patient Trends")
 
-df_patients["Date"] = pd.to_datetime(df_patients["Date"])
-df_patients = df_patients.sort_values("Date")
+trend = ac.daily_trends(df_patients)
+st.line_chart(trend.set_index("Date")["PatientCount"])
 
-st.line_chart(df_patients.set_index("Date")["PatientCount"])
+# ---------- Forecast ----------
+st.subheader("Forecast")
+
+forecast_df = ac.forecast(trend)
+st.line_chart(forecast_df.set_index("Date")[["PatientCount", "Forecast"]])
