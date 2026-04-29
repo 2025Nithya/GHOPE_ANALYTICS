@@ -1,19 +1,14 @@
 import streamlit as st
 import pandas as pd
 
-from db import get_engine
-import analytics as ac   # ✅ correct import
+from services.dashboard_service import get_dashboard_data
 
-engine = get_engine()
-
-# Load data
-df_diag = pd.read_sql("SELECT * FROM vw_Clinical_TopDiagnoses", engine)
-df_patients = pd.read_sql("SELECT * FROM vw_Clinical_DailyPatients", engine)
+data = get_dashboard_data()
 
 st.title("Clinical Dashboard")
 
 # ---------- KPIs ----------
-stats = ac.patient_stats(df_patients)
+stats = data["summary"]
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Total Patients", stats["total"])
@@ -23,17 +18,17 @@ col3.metric("Peak Day", stats["max"])
 # ---------- Diagnoses ----------
 st.subheader("Top Diagnoses")
 
-top_diag = ac.top_diagnoses(df_diag)
-st.bar_chart(top_diag.set_index("Diagnosis")["Count"])
+df_diag = pd.DataFrame(data["top_diagnoses"])
+st.bar_chart(df_diag.set_index("Diagnosis")["Count"])
 
 # ---------- Trends ----------
 st.subheader("Daily Patient Trends")
 
-trend = ac.daily_trends(df_patients)
-st.line_chart(trend.set_index("Date")["PatientCount"])
+df_trend = pd.DataFrame(data["daily_trends"])
+st.line_chart(df_trend.set_index("Date")["PatientCount"])
 
 # ---------- Forecast ----------
 st.subheader("Forecast")
 
-forecast_df = ac.forecast(trend)
-st.line_chart(forecast_df.set_index("Date")[["PatientCount", "Forecast"]])
+df_forecast = pd.DataFrame(data["forecast"])
+st.line_chart(df_forecast.set_index("Date")[["PatientCount", "Forecast"]])
