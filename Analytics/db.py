@@ -1,13 +1,26 @@
+import os
 from sqlalchemy import create_engine
+from urllib.parse import quote_plus
+from dotenv import load_dotenv
 
-server = "win2022ggvm5.centralindia.cloudapp.azure.com,1401"
-database = "DEVGHOPE_BACKUP"
-username = "sa"
-password = "Irpr2n.123!"
+load_dotenv()
+
+server = os.getenv("DB_SERVER")
+database = os.getenv("DB_NAME")
+username = os.getenv("DB_USER")
+password = os.getenv("DB_PASSWORD")
+
+conn_str = (
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    f"SERVER={server};"
+    f"DATABASE={database};"
+    f"UID={username};"
+    f"PWD={password};"
+    "TrustServerCertificate=yes;"
+)
 
 engine = create_engine(
-    f"mssql+pyodbc://{username}:{password}@{server}/{database}"
-    "?driver=ODBC+Driver+17+for+SQL+Server&Encrypt=yes&TrustServerCertificate=yes"
+    "mssql+pyodbc:///?odbc_connect=" + quote_plus(conn_str)
 )
 
 def get_engine():
