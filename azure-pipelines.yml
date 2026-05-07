@@ -1,0 +1,20 @@
+trigger:
+- main   # pipeline runs on commits to main branch
+
+pool:
+  name: Default   # your self-hosted agent pool
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.11'
+    addToPath: true
+
+- script: pip install -r requirements.txt
+  displayName: Install dependencies
+
+- script: pytest
+  displayName: Run tests
+
+- script: echo "Build successful"
+  displayName: Build confirmation
