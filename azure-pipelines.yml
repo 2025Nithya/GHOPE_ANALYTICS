@@ -1,20 +1,38 @@
 trigger:
-- main   # pipeline runs on commits to main branch
+- main
 
 pool:
-  name: Default   # your self-hosted agent pool
+  name: Default   # Self-hosted Windows agent pool
 
 steps:
-- task: UsePythonVersion@0
-  inputs:
-    versionSpec: '3.11'
-    addToPath: true
 
-- script: pip install -r requirements.txt
-  displayName: Install dependencies
+# Check Python installation
+- powershell: |
+    python --version
+    python -m pip --version
+  displayName: Check Python Installation
 
-- script: pytest
-  displayName: Run tests
+# Upgrade pip and install dependencies
+- powershell: |
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+  displayName: Install Dependencies
 
-- script: echo "Build successful"
-  displayName: Build confirmation
+# Run pytest test cases
+- powershell: |
+    python -m pytest
+  displayName: Run Tests
+
+# Debug workspace files (optional but useful)
+- powershell: |
+    Write-Host "Current Working Directory:"
+    Get-Location
+
+    Write-Host "`nRepository Files:"
+    Get-ChildItem -Recurse
+  displayName: Debug Workspace
+
+# Final confirmation
+- powershell: |
+    Write-Host "Build and Tests Completed Successfully"
+  displayName: Build Confirmation
